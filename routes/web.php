@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ProductController;
 
 /*
 |--------------------------------------------------------------------------
@@ -76,6 +77,9 @@ Route::get('/sinhvien/{name?}/{mssv?}', function (?string $name = null, ?string 
         'mssv' => $mssv,
     ]);
 })->name('sinhvien');
+
+Route::get('/login', [ProductController::class, 'showLoginForm'])->name('login.form');
+Route::post('/login', [ProductController::class, 'handleLogin'])->name('login.submit');
 
 Route::get('/banco/{n}', function (int $n) {
     $n = max(1, min(20, $n));
