@@ -3,7 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProductController;
-
+use App\Http\Controllers\AuthController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -17,7 +17,9 @@ use App\Http\Controllers\ProductController;
 
 Route::get('/', function () {
     return view('home');
-})->name('home');
+})
+    ->middleware('check.login')
+    ->name('home');
 
 Route::prefix('product')->name('product.')->group(function () {
     Route::get('/', function () {
@@ -91,6 +93,25 @@ Route::get('/banco/{n}', function (int $n) {
     ->whereNumber('n')
     ->name('banco');
 
+Route::get('/age', function () {
+    return view('age');
+})->name('age.form');
+
+Route::post('/age', function (Request $request) {
+    $request->session()->put('age', $request->input('age'));
+
+    return redirect()->route('age.protected');
+})->name('age.store');
+
+Route::get('/age/continue', function () {
+    return 'Được phép truy cập';
+})
+    ->middleware('check.age')
+    ->name('age.protected');
+
 Route::fallback(function () {
     return response()->view('error.404', [], 404);
 });
+
+Route::get('/signin', [AuthController::class, 'signIn'])->name('signin');
+Route::post('/signin', [AuthController::class, 'checkSignIn'])->name('checksignin');

@@ -17,9 +17,15 @@ class ProductController extends Controller
         $password = trim((string) $request->input('password', ''));
 
         if ($username === 'tranvanhiep' && $password === '0018367') {
-            return response('Chào Trần Văn Hiệp');
+            $request->session()->put('logged_in', true);
+            $request->session()->put('username', $username);
+
+            return redirect()->route('home');
         }
 
-        return response('Sai tài khoản hoặc mật khẩu', 401);
+        return redirect()
+            ->back()
+            ->withInput($request->only('username'))
+            ->with('error', 'Sai tài khoản hoặc mật khẩu');
     }
 }
